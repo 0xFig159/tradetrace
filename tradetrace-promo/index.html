@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #070a12;
+        font-family: "Inter", sans-serif;
+      }
+      .mono {
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .clip {
+        position: absolute;
+      }
+
+      /* Layers */
+      #bg-grad {
+        width: 1920px;
+        height: 1080px;
+        background: #070a12;
+      }
+      #bg-orb {
+        width: 1000px;
+        height: 1000px;
+        border-radius: 50%;
+        filter: blur(160px);
+        opacity: 0.4;
+      }
+
+      .center-xy {
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .tt-logo {
+        font-size: 96px;
+        font-weight: 900;
+        letter-spacing: -0.06em;
+        color: #e5eefb;
+      }
+      .tt-logo span {
+        color: #38bdf8;
+      }
+      .tt-tagline {
+        font-size: 36px;
+        font-weight: 300;
+        color: #94a3b8;
+        letter-spacing: 0.02em;
+      }
+      .tt-sub {
+        font-size: 22px;
+        font-weight: 400;
+        color: #38bdf8;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .section-label {
+        font-size: 28px;
+        font-weight: 600;
+        color: #38bdf8;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .section-title {
+        font-size: 52px;
+        font-weight: 700;
+        color: #e5eefb;
+        line-height: 1.2;
+      }
+      .section-desc {
+        font-size: 28px;
+        font-weight: 400;
+        color: #94a3b8;
+        line-height: 1.5;
+      }
+
+      /* Mock UI */
+      .mock-input {
+        width: 700px;
+        padding: 22px 28px;
+        border-radius: 16px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: rgba(15, 23, 42, 0.86);
+        font-size: 24px;
+        font-family: "JetBrains Mono", monospace;
+        color: #94a3b8;
+      }
+      .mock-btn {
+        display: inline-block;
+        padding: 18px 40px;
+        border-radius: 12px;
+        font-size: 24px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        background: #38bdf8;
+        color: #070a12;
+      }
+      .mock-card {
+        width: 800px;
+        padding: 32px;
+        border-radius: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: rgba(15, 23, 42, 0.86);
+      }
+
+      /* Result */
+      .outcome-pill {
+        display: inline-block;
+        padding: 14px 36px;
+        border-radius: 100px;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .outcome-loss {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+      }
+      .outcome-win {
+        background: rgba(34, 197, 94, 0.15);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+      }
+
+      .metric-label {
+        font-size: 18px;
+        color: #94a3b8;
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .metric-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #e5eefb;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .verify-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 36px;
+        border-radius: 100px;
+        background: rgba(34, 197, 94, 0.12);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        font-size: 28px;
+        font-weight: 600;
+        color: #22c55e;
+      }
+
+      /* Progress bar */
+      .walrus-bar {
+        width: 500px;
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(148, 163, 184, 0.15);
+        overflow: hidden;
+      }
+      .walrus-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #38bdf8, #22c55e);
+      }
+
+      .fade-mask {
+        -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+        mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+      }
+
+      .walrus-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="75"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- BACKGROUND LAYER -->
+      <div id="bg-grad" class="clip" data-start="0" data-duration="75" data-track-index="0"></div>
+      <div
+        id="bg-orb-1"
+        class="clip"
+        data-start="0"
+        data-duration="75"
+        data-track-index="1"
+        style="
+          left: -200px;
+          top: -200px;
+          width: 800px;
+          height: 800px;
+          border-radius: 50%;
+          filter: blur(140px);
+          background: radial-gradient(circle, rgba(56, 189, 248, 0.5), transparent);
+        "
+      ></div>
+      <div
+        id="bg-orb-2"
+        class="clip"
+        data-start="0"
+        data-duration="75"
+        data-track-index="2"
+        style="
+          right: -300px;
+          bottom: -100px;
+          width: 700px;
+          height: 700px;
+          border-radius: 50%;
+          filter: blur(120px);
+          background: radial-gradient(circle, rgba(34, 197, 94, 0.4), transparent);
+        "
+      ></div>
+
+      <!-- ===== SCENE 1: LOGO INTRO (0-8s) ===== -->
+      <div
+        id="s1-logo"
+        class="clip"
+        data-start="0"
+        data-duration="8"
+        data-track-index="10"
+        style="left: 50%; top: 42%; text-align: center"
+      >
+        <div style="font-size: 130px; font-weight: 900; letter-spacing: -0.06em; color: #e5eefb">
+          Trade<span style="color: #38bdf8">Trace</span>
+        </div>
+        <div
+          style="
+            font-size: 36px;
+            font-weight: 300;
+            color: #94a3b8;
+            letter-spacing: 0.02em;
+            margin-top: 20px;
+          "
+        >
+          Explain Every DeepBook Predict Outcome
+        </div>
+        <div
+          style="
+            font-size: 20px;
+            font-weight: 400;
+            color: #38bdf8;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            margin-top: 40px;
+          "
+        >
+          Powered by Walrus
+        </div>
+      </div>
+
+      <!-- ===== SCENE 2: PROBLEM (8-18s) ===== -->
+      <div
+        id="s2-wrap"
+        class="clip"
+        data-start="8"
+        data-duration="10"
+        data-track-index="10"
+        style="left: 50%; top: 50%; text-align: center; width: 1200px"
+      >
+        <div class="section-label" style="margin-bottom: 16px">DeepBook Predict</div>
+        <div class="section-title" style="margin-bottom: 24px">
+          You Predicted the Price Direction.<br />
+          <span style="color: #f43f5e">But Why Did It Lose?</span>
+        </div>
+        <div class="section-desc">
+          DeepBook shows if you won or lost — but not <em>why</em>.<br />
+          Without understanding the outcome, you can't improve your next trade.
+        </div>
+      </div>
+
+      <!-- Question marks floating -->
+      <div
+        id="s2-q1"
+        class="clip"
+        data-start="8"
+        data-duration="10"
+        data-track-index="5"
+        style="
+          left: 200px;
+          top: 200px;
+          font-size: 70px;
+          font-weight: 800;
+          color: rgba(239, 68, 68, 0.15);
+        "
+      >
+        ?
+      </div>
+      <div
+        id="s2-q2"
+        class="clip"
+        data-start="8"
+        data-duration="10"
+        data-track-index="6"
+        style="
+          right: 250px;
+          bottom: 180px;
+          font-size: 60px;
+          font-weight: 800;
+          color: rgba(239, 68, 68, 0.12);
+        "
+      >
+        ?
+      </div>
+      <div
+        id="s2-q3"
+        class="clip"
+        data-start="8"
+        data-duration="10"
+        data-track-index="7"
+        style="
+          left: 350px;
+          bottom: 200px;
+          font-size: 50px;
+          font-weight: 800;
+          color: rgba(239, 68, 68, 0.1);
+        "
+      >
+        ?
+      </div>
+
+      <!-- ===== SCENE 3: SOLUTION — PASTE DIGEST (18-30s) ===== -->
+      <div
+        id="s3-wrap"
+        class="clip"
+        data-start="18"
+        data-duration="12"
+        data-track-index="10"
+        style="left: 50%; top: 50%; text-align: center; width: 1200px"
+      >
+        <div class="section-label" style="margin-bottom: 16px">Introducing TradeTrace</div>
+        <div class="section-title" style="margin-bottom: 32px">
+          Paste a Transaction Digest.<br />
+          Instant Outcome Explanation.
+        </div>
+
+        <!-- Mock input -->
+        <div style="display: flex; justify-content: center; gap: 20px; margin-bottom: 20px">
+          <div id="s3-input" class="mock-input" style="width: 600px; text-align: left">
+            DpM4Bnk5sZv5jLonAbwqnoYahzkKqi...
+          </div>
+          <div id="s3-btn" class="mock-btn">Explain outcome</div>
+        </div>
+
+        <div id="s3-hint" class="section-desc" style="font-size: 22px">
+          No wallet. No private key. No manual chain queries.<br />
+          TradeTrace automatically discovers the market and explains the result.
+        </div>
+      </div>
+
+      <!-- Loading dots -->
+      <div
+        id="s3-loading"
+        class="clip"
+        data-start="28"
+        data-duration="2"
+        data-track-index="11"
+        style="left: 50%; top: 65%"
+      >
+        <div style="display: flex; gap: 16px; justify-content: center">
+          <div
+            class="load-dot"
+            style="width: 18px; height: 18px; border-radius: 50%; background: #38bdf8"
+          ></div>
+          <div
+            class="load-dot"
+            style="width: 18px; height: 18px; border-radius: 50%; background: #38bdf8"
+          ></div>
+          <div
+            class="load-dot"
+            style="width: 18px; height: 18px; border-radius: 50%; background: #38bdf8"
+          ></div>
+        </div>
+        <div style="font-size: 24px; color: #94a3b8; margin-top: 20px; text-align: center">
+          Analyzing Predict market…
+        </div>
+      </div>
+
+      <!-- ===== SCENE 4: OUTCOME EXPLANATION (30-48s) ===== -->
+      <div
+        id="s4-wrap"
+        class="clip"
+        data-start="30"
+        data-duration="18"
+        data-track-index="10"
+        style="left: 50%; top: 50%; width: 1100px"
+      >
+        <!-- Header -->
+        <div class="section-label" style="margin-bottom: 8px; text-align: center">
+          Outcome Explanation
+        </div>
+        <div style="text-align: center; margin-bottom: 32px">
+          <div id="s4-pill" class="outcome-pill outcome-loss">LOSS</div>
+        </div>
+
+        <!-- Details card -->
+        <div id="s4-card1" class="mock-card" style="width: 100%">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px">
+            <div>
+              <div id="s4-ml1" class="metric-label">Position</div>
+              <div id="s4-mv1" class="metric-value" style="color: #f43f5e; font-size: 32px">
+                DOWN
+              </div>
+            </div>
+            <div>
+              <div id="s4-ml2" class="metric-label">Result</div>
+              <div id="s4-mv2" class="metric-value" style="font-size: 32px; color: #ef4444">
+                LOSS
+              </div>
+            </div>
+            <div>
+              <div id="s4-ml3" class="metric-label">Strike Price</div>
+              <div id="s4-mv3" class="metric-value" style="font-size: 24px">65,038,000,000,000</div>
+            </div>
+            <div>
+              <div id="s4-ml4" class="metric-label">Settlement Price</div>
+              <div id="s4-mv4" class="metric-value" style="font-size: 24px">66,199,599,045,758</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rule explanation -->
+        <div id="s4-card2" class="mock-card" style="width: 100%; margin-top: 20px">
+          <div style="display: flex; align-items: flex-start; gap: 20px">
+            <div
+              id="s4-exclaim"
+              style="
+                width: 60px;
+                height: 60px;
+                border-radius: 12px;
+                background: rgba(239, 68, 68, 0.15);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 28px;
+                flex-shrink: 0;
+              "
+            >
+              !
+            </div>
+            <div>
+              <div class="metric-label" style="margin-bottom: 6px">Why It Lost</div>
+              <div style="font-size: 24px; color: #e5eefb; line-height: 1.5">
+                DOWN pays only when the settlement price is <strong>at or below</strong> the strike.
+                Settlement <strong>66,199,599,045,758 &gt; 65,038,000,000,000</strong>, so the
+                position expired worthless.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Redeem box -->
+        <div
+          id="s4-card3"
+          class="mock-card"
+          style="
+            width: 100%;
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div>
+            <div class="metric-label">Redeem Payout</div>
+            <div class="metric-value" style="font-size: 36px; color: #94a3b8">0 DUSDC</div>
+          </div>
+          <div
+            style="
+              padding: 10px 24px;
+              border-radius: 8px;
+              border: 1px solid rgba(148, 163, 184, 0.15);
+              font-size: 18px;
+              color: #94a3b8;
+              font-family: &quot;JetBrains Mono&quot;, monospace;
+            "
+          >
+            Tx: DpM4Bnk5...
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SCENE 5: WALRUS VERIFICATION (48-62s) ===== -->
+      <div
+        id="s5-wrap"
+        class="clip"
+        data-start="48"
+        data-duration="14"
+        data-track-index="10"
+        style="left: 50%; top: 50%; text-align: center; width: 1100px"
+      >
+        <div class="section-label" style="margin-bottom: 8px">Immutable Evidence</div>
+        <div class="section-title" style="margin-bottom: 32px">Verification on Walrus</div>
+
+        <!-- Flow diagram -->
+        <div
+          style="
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 40px;
+          "
+        >
+          <div
+            id="s5-card1"
+            class="mock-card"
+            style="width: 280px; text-align: center; padding: 28px"
+          >
+            <div class="walrus-icon" style="margin: 0 auto 16px"></div>
+            <div class="metric-value" style="font-size: 20px">Walrus Store</div>
+            <div class="metric-label" style="margin-top: 8px">Decentralized Storage</div>
+          </div>
+          <div id="s5-arrow1" style="font-size: 40px; color: #38bdf8">→</div>
+          <div
+            id="s5-card2"
+            class="mock-card"
+            style="width: 280px; text-align: center; padding: 28px"
+          >
+            <div class="metric-value" style="font-size: 20px">Evidence Hash</div>
+            <div
+              class="metric-label"
+              style="font-size: 16px; word-break: break-all; margin-top: 8px"
+            >
+              b1f766c72fb2740592cfab0f53d2b066
+            </div>
+          </div>
+          <div id="s5-arrow2" style="font-size: 40px; color: #22c55e">→</div>
+          <div
+            id="s5-card3"
+            class="mock-card"
+            style="width: 240px; text-align: center; padding: 28px"
+          >
+            <div class="verify-badge" style="font-size: 22px; padding: 12px 24px">✓ Verified</div>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+          <div class="walrus-bar">
+            <div id="s5-bar" class="walrus-bar-fill" style="width: 0%"></div>
+          </div>
+          <div style="font-size: 20px; color: #94a3b8">Immutable · Trustless · Transparent</div>
+        </div>
+      </div>
+
+      <!-- ===== SCENE 6: OUTRO / CTA (62-75s) ===== -->
+      <div
+        id="s6-wrap"
+        class="clip"
+        data-start="62"
+        data-duration="13"
+        data-track-index="10"
+        style="left: 50%; top: 50%; text-align: center"
+      >
+        <div
+          style="
+            font-size: 130px;
+            font-weight: 900;
+            letter-spacing: -0.06em;
+            color: #e5eefb;
+            margin-bottom: 16px;
+          "
+        >
+          Trade<span style="color: #38bdf8">Trace</span>
+        </div>
+        <div
+          style="
+            font-size: 36px;
+            font-weight: 300;
+            color: #94a3b8;
+            letter-spacing: 0.02em;
+            margin-bottom: 30px;
+          "
+        >
+          Explain Every Predict Outcome
+        </div>
+        <div style="display: flex; justify-content: center; gap: 24px; margin-bottom: 40px">
+          <div class="verify-badge" style="font-size: 24px">Verifiable</div>
+          <div
+            class="verify-badge"
+            style="
+              font-size: 24px;
+              background: rgba(56, 189, 248, 0.1);
+              border-color: rgba(56, 189, 248, 0.3);
+              color: #38bdf8;
+            "
+          >
+            Transparent
+          </div>
+          <div
+            class="verify-badge"
+            style="
+              font-size: 24px;
+              background: rgba(148, 163, 184, 0.1);
+              border-color: rgba(148, 163, 184, 0.2);
+              color: #94a3b8;
+            "
+          >
+            Trusted
+          </div>
+        </div>
+        <div class="section-desc">Built for Sui · DeepBook Predict · Walrus</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // ===== CENTERING SETUP =====
+      tl.set("#s1-logo", { xPercent: -50, yPercent: -50 }, 0);
+      tl.set("#s2-wrap", { xPercent: -50, yPercent: -50 }, 0);
+      tl.set("#s3-wrap", { xPercent: -50, yPercent: -50 }, 0);
+      tl.set("#s3-loading", { xPercent: -50, yPercent: -50 }, 0);
+      tl.set("#s4-wrap", { xPercent: -50, yPercent: -50 }, 0);
+      tl.set("#s5-wrap", { xPercent: -50, yPercent: -50 }, 0);
+      tl.set("#s6-wrap", { xPercent: -50, yPercent: -50 }, 0);
+
+      // ===== SCENE 0: BG ANIMATION =====
+      tl.from("#bg-orb-1", { scale: 0.6, opacity: 0, duration: 3 }, 0);
+      tl.to("#bg-orb-1", { x: 300, y: 200, duration: 40, ease: "sine.inOut" }, 3);
+      tl.to("#bg-orb-1", { x: -100, y: 100, duration: 35, ease: "sine.inOut" }, 43);
+
+      tl.from("#bg-orb-2", { scale: 0.4, opacity: 0, duration: 3 }, 1);
+      tl.to("#bg-orb-2", { x: -200, y: -150, duration: 35, ease: "sine.inOut" }, 4);
+      tl.to("#bg-orb-2", { x: 150, y: -50, duration: 40, ease: "sine.inOut" }, 39);
+
+      // ===== SCENE 1: LOGO INTRO (0-8s) =====
+      tl.from("#s1-logo", { opacity: 0, scale: 0.7, duration: 1.5, ease: "back.out(1.7)" }, 0.5);
+      tl.from("#s1-logo div:nth-child(2)", { opacity: 0, y: 20, duration: 1 }, 2);
+      tl.from("#s1-logo div:nth-child(3)", { opacity: 0, y: 15, duration: 0.8 }, 3);
+
+      // Logo subtle float
+      tl.to("#s1-logo", { y: -12, duration: 2, ease: "sine.inOut", yoyo: true, repeat: 1 }, 4);
+
+      // Fade out scene 1
+      tl.to("#s1-logo", { opacity: 0, scale: 0.9, duration: 1 }, 6.5);
+
+      // ===== SCENE 2: PROBLEM (8-18s) =====
+      tl.from("#s2-wrap", { opacity: 0, y: 40, duration: 1 }, 8.5);
+      tl.from("#s2-wrap .section-title span", { opacity: 0, scale: 0.8, duration: 0.8 }, 9.5);
+
+      // Question marks float in
+      tl.from(
+        "#s2-q1",
+        { opacity: 0, y: -60, rotation: -20, duration: 1.2, ease: "back.out(2)" },
+        8.8,
+      );
+      tl.from(
+        "#s2-q2",
+        { opacity: 0, y: 60, rotation: 20, duration: 1.2, ease: "back.out(2)" },
+        9.2,
+      );
+      tl.from("#s2-q3", { opacity: 0, x: -40, duration: 1, ease: "back.out(2)" }, 9.5);
+
+      // Pulse question marks
+      tl.to(
+        "#s2-q1",
+        { scale: 1.15, duration: 1.5, yoyo: true, repeat: 2, ease: "sine.inOut" },
+        11,
+      );
+      tl.to(
+        "#s2-q2",
+        { scale: 1.2, duration: 1.8, yoyo: true, repeat: 1, ease: "sine.inOut" },
+        11.5,
+      );
+      tl.to("#s2-q3", { scale: 1.1, duration: 1.3, yoyo: true, repeat: 2, ease: "sine.inOut" }, 12);
+
+      // Fade out scene 2
+      tl.to("#s2-wrap", { opacity: 0, y: -30, duration: 1 }, 16.5);
+      tl.to(["#s2-q1", "#s2-q2", "#s2-q3"], { opacity: 0, duration: 0.8 }, 16.5);
+
+      // ===== SCENE 3: SOLUTION (18-30s) =====
+      tl.from("#s3-wrap", { opacity: 0, y: 40, duration: 1 }, 18.5);
+      tl.from("#s3-input", { opacity: 0, x: -30, duration: 0.8 }, 19.5);
+      tl.from("#s3-btn", { opacity: 0, x: 30, duration: 0.8 }, 19.5);
+      tl.from("#s3-hint", { opacity: 0, y: 20, duration: 0.8 }, 20.5);
+
+      // Cursor blink on input
+      tl.to("#s3-input", { opacity: 0.85, duration: 0.4, yoyo: true, repeat: 2 }, 21.5);
+
+      // Fade out input scene
+      tl.to("#s3-wrap", { opacity: 0, y: -20, duration: 0.6 }, 27);
+      tl.to(["#s3-input", "#s3-btn", "#s3-hint"], { opacity: 0, duration: 0.3 }, 27.5);
+
+      // ===== LOADING DOTS (28-30s) =====
+      tl.from("#s3-loading", { opacity: 0, scale: 0.8, duration: 0.4 }, 28);
+      tl.to(
+        ".load-dot",
+        { y: -10, duration: 0.4, yoyo: true, repeat: 2, ease: "sine.inOut", stagger: 0.15 },
+        28.4,
+      );
+      tl.to("#s3-loading", { opacity: 0, duration: 0.3 }, 29.5);
+
+      // ===== SCENE 4: OUTCOME EXPLANATION (30-48s) =====
+      tl.from("#s4-wrap", { opacity: 0, y: 30, duration: 0.8 }, 30.5);
+      tl.from("#s4-pill", { opacity: 0, scale: 0.5, duration: 0.8, ease: "back.out(2)" }, 31.3);
+
+      // Card entries staggered
+      tl.from("#s4-card1", { opacity: 0, y: 20, duration: 0.6 }, 32);
+      tl.from(
+        ["#s4-ml1", "#s4-ml2", "#s4-ml3", "#s4-ml4"],
+        { opacity: 0, y: 10, duration: 0.4, stagger: 0.08 },
+        32.5,
+      );
+      tl.from(
+        ["#s4-mv1", "#s4-mv2", "#s4-mv3", "#s4-mv4"],
+        { opacity: 0, y: 10, duration: 0.4, stagger: 0.08 },
+        33,
+      );
+
+      // Rule explanation card
+      tl.from("#s4-card2", { opacity: 0, y: 20, duration: 0.6 }, 35);
+      tl.from("#s4-exclaim", { scale: 0, duration: 0.4, ease: "back.out(2)" }, 35.5);
+
+      // Redeem card
+      tl.from("#s4-card3", { opacity: 0, y: 20, duration: 0.6 }, 38);
+
+      // Hold scene 4
+      tl.to("#s4-wrap", { opacity: 0, y: -20, duration: 0.8 }, 46.5);
+
+      // ===== SCENE 5: WALRUS VERIFICATION (48-62s) =====
+      tl.from("#s5-wrap", { opacity: 0, y: 30, duration: 0.8 }, 48.5);
+
+      // Cards stagger in
+      tl.from(
+        ["#s5-card1", "#s5-card2", "#s5-card3"],
+        { opacity: 0, y: 30, duration: 0.6, stagger: 0.2 },
+        49.3,
+      );
+      tl.from(".walrus-icon", { scale: 0, duration: 0.5, ease: "back.out(2)" }, 49.5);
+
+      // Arrow animations
+      tl.from(
+        ["#s5-arrow1", "#s5-arrow2"],
+        { opacity: 0, scale: 0, duration: 0.4, stagger: 0.3 },
+        50,
+      );
+
+      // Verification badge
+      tl.from(
+        "#s5-card3 .verify-badge",
+        { opacity: 0, scale: 0.6, duration: 0.6, ease: "back.out(2)" },
+        52,
+      );
+
+      // Progress bar fill
+      tl.to("#s5-bar", { width: "100%", duration: 2, ease: "power2.out" }, 53);
+
+      // Hold scene 5
+      tl.to("#s5-wrap", { opacity: 0, y: -20, duration: 0.8 }, 60.5);
+
+      // ===== SCENE 6: OUTRO (62-75s) =====
+      tl.from("#s6-wrap", { opacity: 0, y: 30, duration: 1 }, 62.5);
+      tl.from("#s6-wrap .verify-badge", { opacity: 0, y: 20, duration: 0.6, stagger: 0.15 }, 64);
+
+      // Final hold
+      tl.to("#s6-wrap div:nth-child(4)", { opacity: 0.6, duration: 0.5 }, 68);
+
+      // Register timeline
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
